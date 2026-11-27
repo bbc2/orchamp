@@ -16,3 +16,7 @@ node_modules
 # Generated files
 /src/orchamp_web/static
 *.mo
+
+# Local files
+/_local/
+/mise.local.toml

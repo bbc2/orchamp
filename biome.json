@@ -7,7 +7,17 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!src/orchamp_web/templates", "!assets/favicon.svg", "!tests/orchamp_get/data"]
+    "includes": [
+      "*.json",
+      "*.md",
+      "assets/**",
+      "docker/**",
+      "src/**",
+      "tests/**",
+      "util/**",
+      "!src/orchamp_web/templates",
+      "!tests/orchamp_get/data"
+    ]
   },
   "formatter": {
     "enabled": true,
