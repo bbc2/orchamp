@@ -10,6 +10,7 @@ from typing import Any
 
 DATA_DIR = importlib.resources.files("tests.orchamp_get.data")
 STANDINGS_PATH = str(DATA_DIR / "standings.html")
+CPSX_PATH = str(DATA_DIR / "cpsx.html")
 
 
 def _run_cli(*args: str) -> dict[str, Any]:
@@ -24,12 +25,12 @@ def _run_cli(*args: str) -> dict[str, Any]:
     return json.loads(result.stdout)
 
 
-def run_parse(file: str) -> dict[str, Any]:
+def run_parse(file: str, *args: str) -> dict[str, Any]:
     """
     Run orchamp-get parse command.
     """
 
-    return _run_cli("parse", file)
+    return _run_cli("parse", file, *args)
 
 
 def run_cli_raw(*args: str) -> subprocess.CompletedProcess[str]:

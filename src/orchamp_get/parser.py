@@ -299,17 +299,12 @@ def _result_from_score(home_score: int, away_score: int) -> str:
         return "draw"
 
 
-def parse_html(html: str) -> dict[str, Any]:
+def state_dict(teams: list[ParsedTeam], rounds: list[ParsedRound]) -> dict[str, Any]:
     """
-    Parse HTML from a standings page and return championship state as a dict.
+    Build the championship state dict from parsed teams and rounds.
 
     The returned dict matches the format expected by the orchamp package.
     """
-
-    soup = BeautifulSoup(html, "html.parser")
-
-    teams = parse_teams(soup)
-    rounds = parse_rounds(soup)
 
     all_matches = [m for r in rounds for m in r.matches]
     completed = [m for m in all_matches if m.result is not None]
@@ -346,3 +341,15 @@ def parse_html(html: str) -> dict[str, Any]:
             for r in rounds
         ],
     }
+
+
+def parse_html(html: str) -> dict[str, Any]:
+    """
+    Parse HTML from a standings page and return championship state as a dict.
+
+    The returned dict matches the format expected by the orchamp package.
+    """
+
+    soup = BeautifulSoup(html, "html.parser")
+
+    return state_dict(teams=parse_teams(soup), rounds=parse_rounds(soup))

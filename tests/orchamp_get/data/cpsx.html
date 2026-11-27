@@ -1,0 +1,351 @@
+<html>
+<head>
+	<title>Comp&eacute;titions de tennis de table</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+	<meta http-equiv="Content-language" content="fr" />
+	<link rel="stylesheet" type="text/css" href="style/fftt.css" media="screen" title="Normal" />
+</head>
+<html>
+<body>
+	<form name="resultats" method="post" action="/championnat/fsgt/index.php">
+		<div id="boutons-selection">
+			Saison :
+			<select name="saison" onChange="submit()">
+				<option value="2026" selected>2026/2027</option>
+				<option value="2025">2025/2026</option>
+			</select>
+			 :
+			<select name="division" onChange="submit()">
+				<option value="_D1">D1</option>
+				<option value="_D2">D2</option>
+				<option value="_D3" selected>D3</option>
+				<option value="_D4">D4</option>
+			</select>
+			Phase :
+			<select name="phase" onChange="submit()">
+				<option value="1" selected>1</option>
+			</select>
+		</div>
+	</form>
+	<div id="tabClassement">
+		<table>
+			<tr>
+				<th class="colClt">Clt</th>
+				<th class="colEquipe">Equipe</th>
+				<th class="colPts">Pts</th>
+				<th class="colJoue">Jou&eacute;</th>
+				<th class="colVic">Vic</th>
+				<th class="colNul">Nul</th>
+				<th class="colDef">D&eacute;f</th>
+				<th class="colFft">Fft</th>
+				<th class="colPen">P&eacute;n</th>
+				<th class="colPG">PG</th>
+				<th class="colPP">PP</th>
+				<th class="colDiff">Diff</th>
+			</tr>
+			<tr>
+				<td class="colClt">1</td>
+				<td class="colEquipe">&nbsp;CLUB A(4)</td>
+				<td class="colPts">9</td>
+				<td class="colJoue">3</td>
+				<td class="colVic">3</td>
+				<td class="colNul">0</td>
+				<td class="colDef">0</td>
+				<td class="colFft">0</td>
+				<td class="colPen">0</td>
+				<td class="colPG">54</td>
+				<td class="colPP">36</td>
+				<td class="colDiff">18</td>
+			</tr>
+			<tr>
+				<td class="colClt">2</td>
+				<td class="colEquipe">&nbsp;CLUB B(4)</td>
+				<td class="colPts">7</td>
+				<td class="colJoue">3</td>
+				<td class="colVic">2</td>
+				<td class="colNul">0</td>
+				<td class="colDef">1</td>
+				<td class="colFft">0</td>
+				<td class="colPen">0</td>
+				<td class="colPG">48</td>
+				<td class="colPP">42</td>
+				<td class="colDiff">6</td>
+			</tr>
+			<tr>
+				<td class="colClt">3</td>
+				<td class="colEquipe">&nbsp;CLUB C(3)</td>
+				<td class="colPts">6</td>
+				<td class="colJoue">2</td>
+				<td class="colVic">2</td>
+				<td class="colNul">0</td>
+				<td class="colDef">0</td>
+				<td class="colFft">0</td>
+				<td class="colPen">0</td>
+				<td class="colPG">36</td>
+				<td class="colPP">24</td>
+				<td class="colDiff">12</td>
+			</tr>
+			<tr>
+				<td class="colClt">4</td>
+				<td class="colEquipe">&nbsp;CLUB A(5)</td>
+				<td class="colPts">5</td>
+				<td class="colJoue">3</td>
+				<td class="colVic">1</td>
+				<td class="colNul">0</td>
+				<td class="colDef">2</td>
+				<td class="colFft">0</td>
+				<td class="colPen">0</td>
+				<td class="colPG">41</td>
+				<td class="colPP">46</td>
+				<td class="colDiff">-5</td>
+			</tr>
+			<tr>
+				<td class="colClt">-</td>
+				<td class="colEquipe">&nbsp;CLUB D(4)</td>
+				<td class="colPts">5</td>
+				<td class="colJoue">3</td>
+				<td class="colVic">1</td>
+				<td class="colNul">0</td>
+				<td class="colDef">2</td>
+				<td class="colFft">0</td>
+				<td class="colPen">0</td>
+				<td class="colPG">39</td>
+				<td class="colPP">51</td>
+				<td class="colDiff">-12</td>
+			</tr>
+			<tr>
+				<td class="colClt">6</td>
+				<td class="colEquipe">&nbsp;CLUB E(1)</td>
+				<td class="colPts">2</td>
+				<td class="colJoue">2</td>
+				<td class="colVic">0</td>
+				<td class="colNul">0</td>
+				<td class="colDef">2</td>
+				<td class="colFft">0</td>
+				<td class="colPen">0</td>
+				<td class="colPG">25</td>
+				<td class="colPP">32</td>
+				<td class="colDiff">-7</td>
+			</tr>
+			<tr>
+				<td class="colClt">-</td>
+				<td class="colEquipe">&nbsp;CLUB C(4)</td>
+				<td class="colPts">2</td>
+				<td class="colJoue">2</td>
+				<td class="colVic">0</td>
+				<td class="colNul">0</td>
+				<td class="colDef">2</td>
+				<td class="colFft">0</td>
+				<td class="colPen">0</td>
+				<td class="colPG">24</td>
+				<td class="colPP">36</td>
+				<td class="colDiff">-12</td>
+			</tr>
+		</table>
+	</div>
+	<br />
+	<div class="tabJournee">
+		<table>
+			<tr>
+				<th class="colJournee" colspan="6">Journée 1 du 15 Octobre 2026</th>
+			<tr>
+			<tr>
+				<td class="colDom"><div class="vainqueur">CLUB B(4)&nbsp;</div></td>
+				<td class="colPtsDom">18</td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis">12</td>
+				<td class="colVis"><div>&nbsp;CLUB C(4)</div></td>
+			</tr>
+			<tr>
+				<td class="colDom"><div>CLUB A(5)&nbsp;</div></td>
+				<td class="colPtsDom">14</td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis">16</td>
+				<td class="colVis"><div class="vainqueur">&nbsp;CLUB D(4)</div></td>
+			</tr>
+			<tr>
+				<td class="colDom"><div>CLUB E(1)&nbsp;</div></td>
+				<td class="colPtsDom">13</td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis">17</td>
+				<td class="colVis"><div class="vainqueur">&nbsp;CLUB A(4)</div></td>
+			</tr>
+		</table>
+	</div>
+	<br />
+	<div class="tabJournee">
+		<table>
+			<tr>
+				<th class="colJournee" colspan="6">Journée 2 du 05 Novembre 2026</th>
+			<tr>
+			<tr>
+				<td class="colDom"><div>CLUB C(4)&nbsp;</div></td>
+				<td class="colPtsDom">12</td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis">18</td>
+				<td class="colVis"><div class="vainqueur">&nbsp;CLUB C(3)</div></td>
+			</tr>
+			<tr>
+				<td class="colDom"><div>CLUB D(4)&nbsp;</div></td>
+				<td class="colPtsDom">11</td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis">19</td>
+				<td class="colVis"><div class="vainqueur">&nbsp;CLUB B(4)</div></td>
+			</tr>
+			<tr>
+				<td class="colDom"><div class="vainqueur">CLUB A(4)&nbsp;</div></td>
+				<td class="colPtsDom">18</td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis">12</td>
+				<td class="colVis"><div>&nbsp;CLUB A(5)</div></td>
+			</tr>
+		</table>
+	</div>
+	<br />
+	<div class="tabJournee">
+		<table>
+			<tr>
+				<th class="colJournee" colspan="6">Journée 3 du 19 Novembre 2026</th>
+			<tr>
+			<tr>
+				<td class="colDom"><div class="vainqueur">CLUB C(3)&nbsp;</div></td>
+				<td class="colPtsDom">18</td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis">12</td>
+				<td class="colVis"><div>&nbsp;CLUB D(4)</div></td>
+			</tr>
+			<tr>
+				<td class="colDom"><div>CLUB B(4)&nbsp;</div></td>
+				<td class="colPtsDom">11</td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis">19</td>
+				<td class="colVis"><div class="vainqueur">&nbsp;CLUB A(4)</div></td>
+			</tr>
+			<tr>
+				<td class="colDom"><div class="vainqueur">CLUB A(5)&nbsp;</div></td>
+				<td class="colPtsDom">15</td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis">12</td>
+				<td class="colVis"><div>&nbsp;CLUB E(1)</div></td>
+			</tr>
+		</table>
+	</div>
+	<br />
+	<div class="tabJournee">
+		<table>
+			<tr>
+				<th class="colJournee" colspan="6">Journée 4 du 03 Décembre 2026</th>
+			<tr>
+			<tr>
+				<td class="colDom"><div>CLUB A(4)&nbsp;</div></td>
+				<td class="colPtsDom"></td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis"></td>
+				<td class="colVis"><div>&nbsp;CLUB C(3)</div></td>
+			</tr>
+			<tr>
+				<td class="colDom"><div>CLUB E(1)&nbsp;</div></td>
+				<td class="colPtsDom"></td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis"></td>
+				<td class="colVis"><div>&nbsp;CLUB B(4)</div></td>
+			</tr>
+			<tr>
+				<td class="colDom"><div>CLUB D(4)&nbsp;</div></td>
+				<td class="colPtsDom"></td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis"></td>
+				<td class="colVis"><div>&nbsp;CLUB C(4)</div></td>
+			</tr>
+		</table>
+	</div>
+	<br />
+	<div class="tabJournee">
+		<table>
+			<tr>
+				<th class="colJournee" colspan="6">Journée 5 du 17 Décembre 2026</th>
+			<tr>
+			<tr>
+				<td class="colDom"><div>CLUB C(3)&nbsp;</div></td>
+				<td class="colPtsDom"></td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis"></td>
+				<td class="colVis"><div>&nbsp;CLUB E(1)</div></td>
+			</tr>
+			<tr>
+				<td class="colDom"><div>CLUB B(4)&nbsp;</div></td>
+				<td class="colPtsDom"></td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis"></td>
+				<td class="colVis"><div>&nbsp;CLUB A(5)</div></td>
+			</tr>
+			<tr>
+				<td class="colDom"><div>CLUB C(4)&nbsp;</div></td>
+				<td class="colPtsDom"></td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis"></td>
+				<td class="colVis"><div>&nbsp;CLUB A(4)</div></td>
+			</tr>
+		</table>
+	</div>
+	<br />
+	<div class="tabJournee">
+		<table>
+			<tr>
+				<th class="colJournee" colspan="6">Journée 6 du 07 Janvier 2027</th>
+			<tr>
+			<tr>
+				<td class="colDom"><div>CLUB A(5)&nbsp;</div></td>
+				<td class="colPtsDom"></td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis"></td>
+				<td class="colVis"><div>&nbsp;CLUB C(3)</div></td>
+			</tr>
+			<tr>
+				<td class="colDom"><div>CLUB E(1)&nbsp;</div></td>
+				<td class="colPtsDom"></td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis"></td>
+				<td class="colVis"><div>&nbsp;CLUB C(4)</div></td>
+			</tr>
+			<tr>
+				<td class="colDom"><div>CLUB A(4)&nbsp;</div></td>
+				<td class="colPtsDom"></td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis"></td>
+				<td class="colVis"><div>&nbsp;CLUB D(4)</div></td>
+			</tr>
+		</table>
+	</div>
+	<br />
+	<div class="tabJournee">
+		<table>
+			<tr>
+				<th class="colJournee" colspan="6">Journée 7 du 21 Janvier 2027</th>
+			<tr>
+			<tr>
+				<td class="colDom"><div>CLUB C(3)&nbsp;</div></td>
+				<td class="colPtsDom"></td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis"></td>
+				<td class="colVis"><div>&nbsp;CLUB B(4)</div></td>
+			</tr>
+			<tr>
+				<td class="colDom"><div>CLUB C(4)&nbsp;</div></td>
+				<td class="colPtsDom"></td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis"></td>
+				<td class="colVis"><div>&nbsp;CLUB A(5)</div></td>
+			</tr>
+			<tr>
+				<td class="colDom"><div>CLUB D(4)&nbsp;</div></td>
+				<td class="colPtsDom"></td>
+				<td class="colSep">&nbsp;-&nbsp;</td>
+				<td class="colPtsVis"></td>
+				<td class="colVis"><div>&nbsp;CLUB E(1)</div></td>
+			</tr>
+		</table>
+	</div>
+	<br />
+</body>
+</html>

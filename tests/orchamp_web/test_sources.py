@@ -9,9 +9,11 @@ import pytest
 
 from orchamp.models import ChampionshipState, Rules
 from orchamp.ranking import compute_rankings
+from orchamp_get.cpsx import SelectionError
 from orchamp_web.config import DEFAULT_RULES, SourceType
 from orchamp_web.sources import (
     ClassementDataSource,
+    CpsxDataSource,
     JsonDataSource,
     get_data_source,
 )
@@ -94,11 +96,97 @@ class TestClassementDataSource:
         assert team_a.position == 1
 
 
+class TestCpsxDataSource:
+    @staticmethod
+    def _make_recording_client(
+        requests: list[httpx2.Request],
+    ) -> httpx2.AsyncClient:
+        fixture_path = TESTS_DIR / "orchamp_get" / "data" / "cpsx.html"
+        content = fixture_path.read_bytes()
+
+        def handler(request: httpx2.Request) -> httpx2.Response:
+            requests.append(request)
+            return httpx2.Response(
+                200, content=content, headers={"content-type": "text/html"}
+            )
+
+        return httpx2.AsyncClient(transport=httpx2.MockTransport(handler))
+
+    @pytest.mark.asyncio
+    async def test_fetch_and_parse_fixture(self) -> None:
+        """End-to-end test: HTML fixture → state dict → rankings."""
+
+        requests: list[httpx2.Request] = []
+        client = self._make_recording_client(requests)
+
+        source = CpsxDataSource()
+        state_dict = await source.fetch_state(
+            url="http://example.com/index.php?saison=2026&division=_D3&phase=1",
+            http_client=client,
+        )
+
+        # The league is selected by posting the form fields
+        assert [(r.method, str(r.url)) for r in requests] == [
+            ("POST", "http://example.com/index.php")
+        ]
+        assert requests[0].content == b"saison=2026&division=_D3&phase=1"
+
+        # Verify we can parse the state
+        state = ChampionshipState.from_dict(state_dict)
+        assert len(state.teams) == 7
+        assert len(state.completed_matches) == 9
+        assert len(state.remaining_matches) == 12
+
+        # Verify we can compute rankings
+        rules = Rules.from_dict(DEFAULT_RULES)
+        rankings = compute_rankings(state, rules)
+        assert len(rankings) == 7
+
+        # Club A (4) has 9 points (three wins), should be first, as on the page
+        club_a_4 = next(r for r in rankings if r.team_id == "club_a_4")
+        assert club_a_4.points == 9
+        assert club_a_4.position == 1
+
+    @pytest.mark.asyncio
+    async def test_url_without_form_fields_is_a_plain_page(self) -> None:
+        requests: list[httpx2.Request] = []
+        client = self._make_recording_client(requests)
+
+        source = CpsxDataSource()
+        state_dict = await source.fetch_state(
+            url="http://example.com/cpsx.html",
+            http_client=client,
+        )
+
+        assert [(r.method, str(r.url)) for r in requests] == [
+            ("GET", "http://example.com/cpsx.html")
+        ]
+        assert len(state_dict["teams"]) == 7
+
+    @pytest.mark.asyncio
+    async def test_page_for_another_league_is_rejected(self) -> None:
+        """The website falls back to phase 1 when phase 2 doesn't exist."""
+
+        client = self._make_recording_client([])
+
+        source = CpsxDataSource()
+        with pytest.raises(SelectionError):
+            await source.fetch_state(
+                url="http://example.com/index.php?saison=2026&division=_D3&phase=2",
+                http_client=client,
+            )
+
+
 class TestGetDataSource:
     def test_get_classement_source(self) -> None:
         source = get_data_source(SourceType.CLASSEMENT)
 
         assert isinstance(source, ClassementDataSource)
+
+    def test_get_cpsx_source(self) -> None:
+        source = get_data_source(SourceType.CPSX)
+
+        assert isinstance(source, CpsxDataSource)
 
     def test_get_json_source(self) -> None:
         source = get_data_source(SourceType.JSON)

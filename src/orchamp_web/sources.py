@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     import httpx2
 
+from orchamp_get import cpsx
 from orchamp_get.parser import parse_html
 from orchamp_web.config import SourceType
 
@@ -45,6 +46,27 @@ class ClassementDataSource(DataSource):
         return parse_html(html)
 
 
+class CpsxDataSource(DataSource):
+    """
+    Data source for HTML pages from the "cpsx" website.
+
+    The query string of the URL holds the form fields that select the league
+    (see `orchamp_get.cpsx`).
+    """
+
+    async def fetch_state(self, url: str, http_client: httpx2.AsyncClient) -> dict:
+        request_url, fields = cpsx.request_for(url)
+        if fields:
+            response = await http_client.post(request_url, data=fields)
+        else:
+            response = await http_client.get(request_url)
+        logger.debug(f"External request to {url} (status: {response.status_code})")
+        response.raise_for_status()
+        html = cpsx.decode(response.content)
+        cpsx.check_selection(html, fields)
+        return cpsx.parse_html(html)
+
+
 class JsonDataSource(DataSource):
     """
     Data source for JSON files containing championship state directly.
@@ -61,6 +83,7 @@ class JsonDataSource(DataSource):
 
 _DATA_SOURCES: dict[SourceType, type[DataSource]] = {
     SourceType.CLASSEMENT: ClassementDataSource,
+    SourceType.CPSX: CpsxDataSource,
     SourceType.JSON: JsonDataSource,
 }
 

@@ -15,6 +15,7 @@ class SourceType(Enum):
     """
 
     CLASSEMENT = "classement"
+    CPSX = "cpsx"
     JSON = "json"
 
 
