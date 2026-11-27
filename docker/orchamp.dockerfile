@@ -1,5 +1,5 @@
 # Stage: Static assets building
-FROM debian:12-slim@sha256:e899040a73d36e2b36fa33216943539d9957cba8172b858097c2cabcdb20a3e2 AS builder-static
+FROM debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS builder-static
 
 RUN apt-get update && apt-get install -y ca-certificates unzip wget
 
@@ -29,7 +29,7 @@ COPY --chown=one:one util ./util
 RUN /opt/bun run build:static
 
 # Stage: Python app building
-FROM debian:12-slim@sha256:e899040a73d36e2b36fa33216943539d9957cba8172b858097c2cabcdb20a3e2 AS builder
+FROM debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS builder
 
 RUN apt-get update && apt-get install -y wget ca-certificates
 
@@ -57,7 +57,7 @@ RUN --mount=type=cache,target=/home/one/.cache/uv,uid=1000,gid=1000 \
     /opt/uv/uv sync --locked --compile-bytecode --no-dev --no-install-project
 
 # Stage: Final
-FROM debian:12-slim@sha256:e899040a73d36e2b36fa33216943539d9957cba8172b858097c2cabcdb20a3e2
+FROM debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 RUN apt-get update && apt-get install -y ca-certificates dumb-init && apt-get clean
 
