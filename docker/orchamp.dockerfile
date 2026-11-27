@@ -91,4 +91,4 @@ USER one
 
 ENV ORCHAMP_CONFIG="/home/one/app/config"
 
-CMD ["dumb-init", "/home/one/app/.venv/bin/gunicorn", "--bind", "0.0.0.0:8080", "--worker-class", "uvicorn.workers.UvicornWorker", "orchamp_web.app:create()"]
+CMD ["dumb-init", "/home/one/app/.venv/bin/gunicorn", "--bind", "[::]:8080", "--worker-class", "uvicorn.workers.UvicornWorker", "orchamp_web.app:create()"]
