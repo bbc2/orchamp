@@ -156,3 +156,78 @@ class TestParseHtml:
                 {"home": "team_d", "away": "team_g"},
             ]
         )
+
+
+def _page(*rows: str) -> str:
+    """
+    Minimal standings page with the given match rows (cells after the round).
+    """
+
+    teams = "".join(
+        f"<tr><td class='club {t}'><label for='{t}'>{t.upper()}</label></td></tr>"
+        for t in ("team_a", "team_b")
+    )
+    matches = "".join(f"<tr>{row}</tr>" for row in rows)
+    return (
+        f"<table class='champ tablesorter'><tbody>{teams}</tbody></table>"
+        "<table class='champ'><tbody>"
+        "<tr><th class='jours'>J01</th></tr>"
+        f"{matches}"
+        "</tbody></table>"
+    )
+
+
+def _row(home_score: str, away_score: str, home_points: str, away_points: str) -> str:
+    return (
+        "<td class='club team_a'><label for='team_a'>TEAM_A</label></td>"
+        f"<td>{home_score}</td><td>{away_score}</td>"
+        "<td class='club team_b'><label for='team_b'>TEAM_B</label></td>"
+        f"<td>{home_points}</td><td>{away_points}</td>"
+        "<td class='link noprint'><a href='sheet.html'>Feuille</a></td>"
+    )
+
+
+class TestParseResult:
+    """
+    Results come from the official league points in each row, not just scores.
+    """
+
+    def _parse(self, row: str) -> tuple[list[dict], list[dict]]:
+        result = parse_html(_page(row))
+        return result["completed_matches"], result["remaining_matches"]
+
+    def test_normal_win(self) -> None:
+        completed, remaining = self._parse(_row("18", "12", "3", "1"))
+
+        assert [m["result"] for m in completed] == ["home_win"]
+        assert remaining == []
+
+    def test_forfeit_without_label(self) -> None:
+        # A loser with 0 points forfeited, even when nothing says so.
+        completed, _ = self._parse(_row("0", "20", "0", "3"))
+
+        assert completed == [
+            {
+                "home": "team_a",
+                "away": "team_b",
+                "home_score": 0,
+                "away_score": 20,
+                "result": "home_forfeit",
+            }
+        ]
+
+    def test_remaining_match(self) -> None:
+        completed, remaining = self._parse(_row("", "", "", ""))
+
+        assert completed == []
+        assert remaining == [{"home": "team_a", "away": "team_b"}]
+
+    def test_rows_that_are_not_counted_matches_are_dropped(self) -> None:
+        # Unplayed (0-0 points), penalty entry (negative points), and match
+        # with no points, e.g. against a team that withdrew.
+        for row in [
+            _row("0", "0", "0", "0"),
+            _row("0", "0", "-1", "-1"),
+            _row("20", "0", "", ""),
+        ]:
+            assert self._parse(row) == ([], [])

@@ -28,6 +28,7 @@ class ParsedMatch:
     away: str  # Team ID
     home_score: int | None = None
     away_score: int | None = None
+    result: str | None = None  # None if not played yet
     round_name: str | None = None
     date: str | None = None
 
@@ -88,6 +89,52 @@ def _parse_score(text: str) -> int | None:
         return int(text)
     except ValueError:
         return None
+
+
+def _parse_pair(cells: list[Tag]) -> tuple[int | None, int | None]:
+    """
+    Parse two cells as a pair of integers (home, away), or (None, None).
+    """
+
+    if len(cells) != 2:
+        return None, None
+    home = _parse_score(cells[0].get_text())
+    away = _parse_score(cells[1].get_text())
+    if home is None or away is None:
+        return None, None
+    return home, away
+
+
+def _result(
+    home_score: int,
+    away_score: int,
+    home_points: int | None,
+    away_points: int | None,
+) -> str | None:
+    """
+    Result of a row with scores, using the official league points it awards.
+    Returns None if the row does not count as a match.
+
+    - No points: the match doesn't count (e.g. against a team that withdrew,
+      or in a cancelled season).
+    - 0-0 points: the match was not played (a played match gives at least
+      one point to each team, unless forfeited).
+    - Negative points: a penalty entry.
+    - 0 points for one team only: that team forfeited (scores are 20-0, or
+      10-0 in older seasons, and the label isn't always present).
+    """
+
+    if home_points is None or away_points is None:
+        return None
+    if home_points < 0 or away_points < 0:
+        return None
+    if home_points == 0 and away_points == 0:
+        return None
+    if home_points == 0:
+        return "home_forfeit"
+    if away_points == 0:
+        return "away_forfeit"
+    return _result_from_score(home_score, away_score)
 
 
 def parse_teams(soup: BeautifulSoup) -> list[ParsedTeam]:
@@ -181,27 +228,28 @@ def parse_rounds(soup: BeautifulSoup) -> list[ParsedRound]:
                 if not home_id or not away_id:
                     continue
 
-                all_cells = row.find_all("td")
-                home_score: int | None = None
-                away_score: int | None = None
+                # Row layout: home, home score, away score, away, home points,
+                # away points, ...
+                cells = row.find_all("td")
+                home_idx, away_idx = cells.index(home_cell), cells.index(away_cell)
+                home_score, away_score = _parse_pair(cells[home_idx + 1 : away_idx])
+                home_points, away_points = _parse_pair(
+                    cells[away_idx + 1 : away_idx + 3]
+                )
 
-                for cell in all_cells:
-                    classes = cell.get("class")
-                    if classes and "club" in classes:
+                result = None
+                if home_score is not None and away_score is not None:
+                    result = _result(home_score, away_score, home_points, away_points)
+                    if result is None:
+                        # Not a counted match: unplayed, withdrawn, penalty, etc.
                         continue
-                    text = cell.get_text(strip=True)
-                    score = _parse_score(text)
-                    if score is not None:
-                        if home_score is None:
-                            home_score = score
-                        elif away_score is None:
-                            away_score = score
 
                 match = ParsedMatch(
                     home=home_id,
                     away=away_id,
                     home_score=home_score,
                     away_score=away_score,
+                    result=result,
                     round_name=current_round_name,
                     date=current_round_date,
                 )
@@ -224,7 +272,7 @@ def parse_matches(soup: BeautifulSoup) -> tuple[list[ParsedMatch], list[ParsedMa
     Parse matches from the results table.
 
     Returns a tuple of (completed_matches, remaining_matches).
-    A match is completed if it has scores for both teams.
+    A match is completed if it has a result.
     """
 
     completed: list[ParsedMatch] = []
@@ -232,7 +280,7 @@ def parse_matches(soup: BeautifulSoup) -> tuple[list[ParsedMatch], list[ParsedMa
 
     for round_ in parse_rounds(soup):
         for match in round_.matches:
-            if match.home_score is not None and match.away_score is not None:
+            if match.result is not None:
                 completed.append(match)
             else:
                 remaining.append(match)
@@ -264,10 +312,8 @@ def parse_html(html: str) -> dict[str, Any]:
     rounds = parse_rounds(soup)
 
     all_matches = [m for r in rounds for m in r.matches]
-    completed = [
-        m for m in all_matches if m.home_score is not None and m.away_score is not None
-    ]
-    remaining = [m for m in all_matches if m.home_score is None or m.away_score is None]
+    completed = [m for m in all_matches if m.result is not None]
+    remaining = [m for m in all_matches if m.result is None]
 
     return {
         "teams": [{"id": t.id, "name": t.name} for t in teams],
@@ -277,7 +323,7 @@ def parse_html(html: str) -> dict[str, Any]:
                 "away": m.away,
                 "home_score": m.home_score,
                 "away_score": m.away_score,
-                "result": _result_from_score(m.home_score, m.away_score),  # type: ignore
+                "result": m.result,
             }
             for m in completed
         ],
@@ -292,11 +338,7 @@ def parse_html(html: str) -> dict[str, Any]:
                         "away": m.away,
                         "home_score": m.home_score,
                         "away_score": m.away_score,
-                        **(
-                            {"result": _result_from_score(m.home_score, m.away_score)}
-                            if m.home_score is not None and m.away_score is not None
-                            else {}
-                        ),
+                        **({"result": m.result} if m.result is not None else {}),
                     }
                     for m in r.matches
                 ],

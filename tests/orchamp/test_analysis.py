@@ -8,9 +8,16 @@ from orchamp.models import (
     Rules,
     Team,
 )
+from orchamp.solver import MatchResultConstraint
 from orchamp.solvers.cpsat import CpSatSolver
 
-from .fixtures import C, small_league_state, standard_rules
+from .fixtures import (
+    C,
+    forfeit_quotient_state,
+    restart_after_split_state,
+    small_league_state,
+    standard_rules,
+)
 
 
 def make_analyzer() -> Analyzer:
@@ -304,3 +311,65 @@ class TestScenarioConsistency:
                     f"Position {standing.position} has {standing.points} pts, "
                     f"but position {next_standing.position} has {next_standing.points} pts"
                 )
+
+
+class TestForfeitScore:
+    def test_remaining_forfeit_counts_as_20_0_for_quotient(self):
+        """
+        A forfeit in a remaining match gives 20-0 game points, which decides
+        the ranking here (see `forfeit_quotient_state`).
+        """
+
+        solver = CpSatSolver(random_seed=42, num_workers=1)
+        forfeit = MatchResultConstraint(
+            match=Match(home="delta", away="epsilon"),
+            result=MatchResult.HOME_FORFEIT,
+        )
+
+        for optimize_position in ["best", "worst"]:
+            scenario = solver.find_scenario(
+                rules=standard_rules(),
+                state=forfeit_quotient_state(forfeit_played=False),
+                team_id="alpha",
+                optimize_position=optimize_position,
+                constraints=[forfeit],
+            )
+
+            assert scenario is not None
+            assert [s.team_id for s in scenario.standings] == [
+                "gamma",
+                "epsilon",
+                "delta",
+                "alpha",
+                "beta",
+            ]
+
+
+class TestTiebreak:
+    def test_tiebreak_restarts_after_split(self):
+        """
+        Teams still tied after a split restart on the matches between them
+        (see `restart_after_split_state`).
+        """
+
+        solver = CpSatSolver(random_seed=42, num_workers=1)
+        delta_wins = MatchResultConstraint(
+            match=Match(home="gamma", away="delta"), result=MatchResult.AWAY_WIN
+        )
+
+        for optimize_position in ["best", "worst"]:
+            scenario = solver.find_scenario(
+                rules=standard_rules(),
+                state=restart_after_split_state(delta_played=False),
+                team_id="alpha",
+                optimize_position=optimize_position,
+                constraints=[delta_wins],
+            )
+
+            assert scenario is not None
+            assert [s.team_id for s in scenario.standings] == [
+                "delta",
+                "gamma",
+                "alpha",
+                "beta",
+            ]

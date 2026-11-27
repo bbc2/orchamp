@@ -83,6 +83,34 @@ class CompletedMatch:
     result: MatchResult
     score: MatchScore | None = None
 
+    def effective_score(self) -> MatchScore | None:
+        """
+        Score to use for tiebreakers: the recorded one, or for a forfeit
+        without a recorded score, the score a forfeit counts as.
+        """
+
+        if self.score is not None:
+            return self.score
+        return forfeit_score(self.result)
+
+
+# Game points the non-forfeiting team gets when the other team forfeits the
+# whole match: each of the ten player matches counts as 2-0.
+FORFEIT_GAME_POINTS = 20
+
+
+def forfeit_score(result: MatchResult) -> MatchScore | None:
+    """
+    Score a forfeit counts as (20-0 for the non-forfeiting team), or None
+    if the result is not a forfeit.
+    """
+
+    if result == MatchResult.HOME_FORFEIT:
+        return MatchScore(home_score=0, away_score=FORFEIT_GAME_POINTS)
+    if result == MatchResult.AWAY_FORFEIT:
+        return MatchScore(home_score=FORFEIT_GAME_POINTS, away_score=0)
+    return None
+
 
 @dataclass(frozen=True)
 class Round:

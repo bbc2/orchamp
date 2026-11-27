@@ -142,8 +142,8 @@ class TestCpSatSolver:
                         )
                     },
                     standings=[
-                        Standing(team_id="alpha", points=2, position=1),
-                        Standing(team_id="beta", points=2, position=2),
+                        Standing(team_id="beta", points=2, position=1),
+                        Standing(team_id="alpha", points=2, position=2),
                     ],
                 ),
                 Scenario(
@@ -153,8 +153,8 @@ class TestCpSatSolver:
                         )
                     },
                     standings=[
-                        Standing(team_id="beta", points=2, position=1),
-                        Standing(team_id="alpha", points=2, position=2),
+                        Standing(team_id="alpha", points=2, position=1),
+                        Standing(team_id="beta", points=2, position=2),
                     ],
                 ),
                 Scenario(

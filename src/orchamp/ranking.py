@@ -1,11 +1,10 @@
 """
 Ranking logic with tiebreaker rules.
 
-Tiebreaker order:
-1. Total points (more = better)
-2. Mini-league points among tied teams
-3. Game point quotient in mini-league (won/lost ratio)
-4. Recursive mini-league among still-tied teams
+Teams are ranked by points. Ties are broken as in article 2.8 of the
+regulations (2025/26), on the matches between the tied teams: points, then
+game point quotient, restarting for teams still tied whenever a criterion
+splits the group.
 """
 
 from dataclasses import dataclass
@@ -92,13 +91,14 @@ def _get_game_points_for_team_in_match(
     Returns (0, 0) if no score is available.
     """
 
-    if completed.score is None:
+    score = completed.effective_score()
+    if score is None:
         return 0, 0
 
     if match.home == team_id:
-        return completed.score.home_score, completed.score.away_score
+        return score.home_score, score.away_score
     else:
-        return completed.score.away_score, completed.score.home_score
+        return score.away_score, score.home_score
 
 
 def _compute_mini_league_stats(
@@ -150,10 +150,15 @@ def _rank_tied_group(
     team_ids: list[str],
     completed_matches: dict[Match, CompletedMatch],
     rules: Rules,
-    depth: int = 0,
 ) -> list[str]:
     """
-    Rank a group of teams tied on total points using tiebreakers.
+    Rank a group of teams tied on points, following article 2.8 of the
+    regulations (2025/26): rank them on the matches played between them, by
+    points then game point quotient. Whenever a criterion splits the group,
+    restart the procedure for each group of teams still tied.
+
+    Sets and rally point quotients come next in the regulations, then drawing
+    lots, but that data isn't available: still tied teams keep their order.
 
     Returns team IDs in order from best to worst.
     """
@@ -161,52 +166,25 @@ def _rank_tied_group(
     if len(team_ids) <= 1:
         return team_ids
 
-    # Prevent infinite recursion
-    if depth > 3:
-        return team_ids
-
-    # Compute mini-league stats
     stats = _compute_mini_league_stats(team_ids, completed_matches, rules)
+    criteria = [
+        lambda t: stats[t][0],
+        lambda t: _game_point_quotient(stats[t][1], stats[t][2]),
+    ]
 
-    # Group by mini-league points
-    by_mini_points: dict[int, list[str]] = {}
-    for t in team_ids:
-        mini_pts = stats[t][0]
-        if mini_pts not in by_mini_points:
-            by_mini_points[mini_pts] = []
-        by_mini_points[mini_pts].append(t)
+    for criterion in criteria:
+        groups: dict[float, list[str]] = {}
+        for t in team_ids:
+            groups.setdefault(criterion(t), []).append(t)
 
-    result: list[str] = []
-    for mini_pts in sorted(by_mini_points.keys(), reverse=True):
-        group = by_mini_points[mini_pts]
-
-        if len(group) == 1:
-            result.extend(group)
-        else:
-            # Tied on mini-league points, use quotient
-            group_with_quotient = [
-                (t, _game_point_quotient(stats[t][1], stats[t][2])) for t in group
+        if len(groups) > 1:
+            return [
+                t
+                for value in sorted(groups, reverse=True)
+                for t in _rank_tied_group(groups[value], completed_matches, rules)
             ]
-            group_with_quotient.sort(key=lambda x: x[1], reverse=True)
 
-            # Group by quotient
-            by_quotient: dict[float, list[str]] = {}
-            for t, q in group_with_quotient:
-                if q not in by_quotient:
-                    by_quotient[q] = []
-                by_quotient[q].append(t)
-
-            for q in sorted(by_quotient.keys(), reverse=True):
-                sub_group = by_quotient[q]
-                if len(sub_group) == 1:
-                    result.extend(sub_group)
-                else:
-                    # Still tied, recurse with sub-mini-league
-                    result.extend(
-                        _rank_tied_group(sub_group, completed_matches, rules, depth + 1)
-                    )
-
-    return result
+    return team_ids
 
 
 def compute_rankings(

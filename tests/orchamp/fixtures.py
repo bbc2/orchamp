@@ -239,3 +239,79 @@ def small_league_state() -> ChampionshipState:
             Match(home="gamma", away="delta"),
         ],
     )
+
+
+def forfeit_quotient_state(*, forfeit_played: bool) -> ChampionshipState:
+    """
+    A league where the 20-0 score of forfeits decides the ranking.
+
+    All five teams finish on 7 points, so they're ranked on game point
+    quotient: Gamma and Epsilon 54/36, Delta 50/50, Alpha and Beta 46/64.
+    Teams still tied restart on their own match: Epsilon forfeited against
+    Gamma, Alpha beat Beta. Expected: Gamma, Epsilon, Delta, Alpha, Beta.
+
+    With `forfeit_played=False`, Delta vs Epsilon (a Delta forfeit) is a
+    remaining match instead.
+    """
+
+    win = MatchScore(home_score=16, away_score=14)
+    loss = MatchScore(home_score=14, away_score=16)
+    delta_epsilon = Match(home="delta", away="epsilon")
+    completed = {
+        Match(home="alpha", away="beta"): C(MatchResult.HOME_WIN, win),
+        Match(home="alpha", away="gamma"): C(MatchResult.HOME_WIN, win),
+        Match(home="alpha", away="delta"): C(MatchResult.AWAY_WIN, loss),
+        Match(home="alpha", away="epsilon"): C(MatchResult.HOME_FORFEIT),
+        Match(home="beta", away="gamma"): C(MatchResult.HOME_FORFEIT),
+        Match(home="beta", away="delta"): C(MatchResult.HOME_WIN, win),
+        Match(home="beta", away="epsilon"): C(MatchResult.HOME_WIN, win),
+        Match(home="gamma", away="delta"): C(MatchResult.HOME_FORFEIT),
+        Match(home="gamma", away="epsilon"): C(MatchResult.AWAY_FORFEIT),
+    }
+    if forfeit_played:
+        completed[delta_epsilon] = C(MatchResult.HOME_FORFEIT)
+
+    return ChampionshipState(
+        teams=[
+            *small_league_teams(),
+            Team(id="epsilon", name="Epsilon"),
+        ],
+        completed_matches=completed,
+        remaining_matches=[] if forfeit_played else [delta_epsilon],
+    )
+
+
+def restart_after_split_state(*, delta_played: bool) -> ChampionshipState:
+    """
+    A league where the tiebreak must restart after a split (article 2.8).
+
+    Alpha, Beta and Gamma finish on 5 points (Delta has 8). In their
+    mini-league, Alpha and Gamma have 4 points and Beta 3, so Beta is third
+    of the three. Alpha and Gamma restart on their own match, which Gamma
+    won: Gamma ranks ahead of Alpha, although Alpha has the better game point
+    quotient across the three (34/16 against 30/30).
+
+    With `delta_played=False`, Gamma vs Delta (a Delta win) is a remaining
+    match instead.
+    """
+
+    gamma_delta = Match(home="gamma", away="delta")
+    completed = {
+        Match(home="alpha", away="beta"): C(MatchResult.AWAY_FORFEIT),
+        Match(home="beta", away="gamma"): C(
+            MatchResult.HOME_WIN, MatchScore(home_score=16, away_score=14)
+        ),
+        Match(home="gamma", away="alpha"): C(
+            MatchResult.HOME_WIN, MatchScore(home_score=16, away_score=14)
+        ),
+        Match(home="alpha", away="delta"): C(MatchResult.AWAY_WIN),
+        Match(home="beta", away="delta"): C(MatchResult.DRAW),
+    }
+    if delta_played:
+        completed[gamma_delta] = C(MatchResult.AWAY_WIN)
+
+    return ChampionshipState(
+        teams=small_league_teams(),
+        completed_matches=completed,
+        remaining_matches=[] if delta_played else [gamma_delta],
+    )

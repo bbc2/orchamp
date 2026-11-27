@@ -1,8 +1,10 @@
 from orchamp.ranking import compute_rankings
 
 from .fixtures import (
+    forfeit_quotient_state,
     head_to_head_tiebreaker_state,
     multi_tie_state,
+    restart_after_split_state,
     standard_rules,
 )
 
@@ -39,3 +41,25 @@ class TestComputeRankings:
             ("delta", 5),
             ("beta", 5),
         ]
+
+    def test_forfeit_counts_as_20_0_for_quotient(self) -> None:
+        state = forfeit_quotient_state(forfeit_played=True)
+        rules = standard_rules()
+
+        rankings = compute_rankings(state, rules)
+
+        assert [r.team_id for r in rankings] == [
+            "gamma",
+            "epsilon",
+            "delta",
+            "alpha",
+            "beta",
+        ]
+
+    def test_tiebreak_restarts_after_split(self) -> None:
+        state = restart_after_split_state(delta_played=True)
+        rules = standard_rules()
+
+        rankings = compute_rankings(state, rules)
+
+        assert [r.team_id for r in rankings] == ["delta", "gamma", "alpha", "beta"]

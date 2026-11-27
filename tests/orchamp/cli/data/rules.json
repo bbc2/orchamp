@@ -2,6 +2,6 @@
   "win_points": 3,
   "draw_points": 2,
   "loss_points": 1,
-  "forfeit_win_points": 2,
+  "forfeit_win_points": 3,
   "forfeit_loss_points": 0
 }
