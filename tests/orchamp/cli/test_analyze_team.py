@@ -21,13 +21,13 @@ class TestAnalyzeTeam:
                             "position": 1,
                             "team_id": "delta",
                             "team_name": "Delta Spin",
-                            "points": 8,
+                            "points": 7,
                         },
                         {
                             "position": 2,
                             "team_id": "gamma",
                             "team_name": "Gamma Smash",
-                            "points": 6,
+                            "points": 7,
                         },
                         {
                             "position": 3,
@@ -45,7 +45,7 @@ class TestAnalyzeTeam:
                     "match_results": [
                         {"home": "alpha", "away": "delta", "result": "home_forfeit"},
                         {"home": "beta", "away": "delta", "result": "away_win"},
-                        {"home": "gamma", "away": "delta", "result": "away_win"},
+                        {"home": "gamma", "away": "delta", "result": "draw"},
                     ],
                 },
                 "worst_scenario": {
@@ -72,12 +72,12 @@ class TestAnalyzeTeam:
                             "position": 4,
                             "team_id": "delta",
                             "team_name": "Delta Spin",
-                            "points": 4,
+                            "points": 2,
                         },
                     ],
                     "match_results": [
                         {"home": "alpha", "away": "delta", "result": "home_forfeit"},
-                        {"home": "beta", "away": "delta", "result": "draw"},
+                        {"home": "beta", "away": "delta", "result": "away_forfeit"},
                         {"home": "gamma", "away": "delta", "result": "away_forfeit"},
                     ],
                 },

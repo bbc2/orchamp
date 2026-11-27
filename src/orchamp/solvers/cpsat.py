@@ -52,7 +52,7 @@ class _SolutionCollector(cp_model.CpSolverSolutionCallback):
         results = {}
         for match, outcome_vars in self._match_vars.items():
             for result, var in outcome_vars.items():
-                if self.Value(var) == 1:
+                if self.value(var) == 1:
                     results[match] = CompletedMatch(result=result)
                     break
 
@@ -61,8 +61,8 @@ class _SolutionCollector(cp_model.CpSolverSolutionCallback):
             standings.append(
                 Standing(
                     team_id=team.id,
-                    points=self.Value(self._team_points[team.id]),
-                    position=self.Value(self._team_positions[team.id]),
+                    points=self.value(self._team_points[team.id]),
+                    position=self.value(self._team_positions[team.id]),
                 )
             )
 
@@ -837,7 +837,7 @@ class CpSatSolver:
         results = {}
         for match, outcome_vars in match_vars.items():
             for result, var in outcome_vars.items():
-                if solver.Value(var) == 1:
+                if solver.value(var) == 1:
                     results[match] = CompletedMatch(result=result)
                     break
 
@@ -847,8 +847,8 @@ class CpSatSolver:
             standings.append(
                 Standing(
                     team_id=team.id,
-                    points=solver.Value(team_points[team.id]),
-                    position=solver.Value(team_positions[team.id]),
+                    points=solver.value(team_points[team.id]),
+                    position=solver.value(team_positions[team.id]),
                 )
             )
 
@@ -907,7 +907,7 @@ class CpSatSolver:
 
         # Solve
         solver = self._create_solver()
-        status = solver.Solve(model)
+        status = solver.solve(model)
 
         if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
             return self._extract_scenario(
@@ -957,6 +957,6 @@ class CpSatSolver:
             limit=limit,
         )
         solver.parameters.enumerate_all_solutions = True
-        solver.Solve(model, collector)
+        solver.solve(model, collector)
 
         return collector.scenarios
