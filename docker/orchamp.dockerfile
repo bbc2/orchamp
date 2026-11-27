@@ -11,8 +11,8 @@ USER one
 COPY util/static-dl /usr/local/bin/static-dl
 USER root
 RUN static-dl \
-    --url https://github.com/oven-sh/bun/releases/download/bun-v1.3.5/bun-linux-x64.zip \
-    --hash 7051d86a924aefea3e0b96213b5fd8f79c0793f9cae6534233e627e5c3db4669 \
+    --url https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip \
+    --hash 94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb \
     --out /tmp/bun.zip \
     && unzip /tmp/bun.zip -d /tmp \
     && install -m 755 /tmp/bun-linux-x64/bun /opt/bun \

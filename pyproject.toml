@@ -51,8 +51,11 @@ exclude-newer = "3 days"
 exclude-newer-package = { ortools = "2026-11-26T00:00:00Z" }
 
 [build-system]
-requires = ["uv_build>=0.9.18,<0.10.0"]
+requires = ["uv_build>=0.13.10,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["orchamp", "orchamp_get", "orchamp_web"]
 
 [tool.coverage.run]
 parallel = true
