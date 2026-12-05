@@ -3,5 +3,5 @@ _.path = ["node_modules/.bin"]
 _.python.venv = {path = ".venv", create = true}
 
 [tools]
-bun = "latest"
+bun = "1.4.5"
 python = "3.15"

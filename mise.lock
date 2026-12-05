@@ -5,7 +5,7 @@ lockfile_version = 4
 [[tools.bun]]
 version = "1.4.5"
 backend = "core:bun"
-specifiers = ["latest"]
+specifiers = ["1.4.5"]
 
 [tools.bun."platforms.linux-arm64"]
 checksum = "sha256:18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84"

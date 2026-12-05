@@ -41,8 +41,8 @@ USER one
 COPY util/static-dl /usr/local/bin/static-dl
 USER root
 RUN static-dl \
-    --url https://github.com/astral-sh/uv/releases/download/0.13.10/uv-x86_64-unknown-linux-musl.tar.gz \
-    --hash 5597970380083a340b7983af05a84824b4db1c62b7059c796935b7fd6dc95fd2 \
+    --url https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-unknown-linux-musl.tar.gz \
+    --hash 0161ae6528adaf5e9d4520bdbe8d55f88de35a3ee6e1ec2db6da9b0358e859f1 \
     --out /tmp/uv.tar.gz \
     && mkdir /opt/uv && tar -xf /tmp/uv.tar.gz --strip-components=1 -C /opt/uv
 USER one
